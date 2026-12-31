@@ -8,8 +8,8 @@ import android.os.Build
 import android.os.Bundle
 
 object ImportHandOff {
-    const val EXTRA_URIS = "app.absentmotion.import.URIS"
-    const val EXTRA_CONSUMED = "app.absentmotion.import.CONSUMED"
+    const val EXTRA_URIS = "hu.aidstudio.promotion.import.URIS"
+    const val EXTRA_CONSUMED = "hu.aidstudio.promotion.import.CONSUMED"
     private val waiting = ArrayList<String>()
 
     @Synchronized fun give(uris: List<String>) { waiting += uris }
