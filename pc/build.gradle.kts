@@ -334,7 +334,7 @@ tasks.test {
 }
 
 tasks.named<Jar>("jar") { from(runtimeStandins.output) }
-tasks.processResources { from("../windows/Pro Motion.ico") }
+tasks.processResources { from("../windows/AbsentMotion.ico") }
 
 tasks.register("installMac") {
     onlyIf { isMac }
