@@ -152,7 +152,7 @@ compose.desktop {
             macOS {
                 bundleID = if (testerBuild) "app.absentmotion.tester" else "app.absentmotion.desktop"
                 minimumSystemVersion = "11.0"
-                iconFile.set(file("../macos/Pro Motion.icns"))
+                iconFile.set(file("../macos/AbsentMotion.icns"))
                 infoPlist {
                     extraKeysRawXml = "<key>NSCameraUsageDescription</key><string>Pro Motion uses the camera to take photos and record videos for your project.</string><key>NSMicrophoneUsageDescription</key><string>Pro Motion uses the microphone to record sound with your videos.</string><key>NSLocalNetworkUsageDescription</key><string>Pro Motion uses your Wi-Fi to send projects between your phone and this computer.</string>"
                 }
@@ -162,11 +162,11 @@ compose.desktop {
             }
             if (!isMac) vendor = "Pro Motion"
             windows {
-                iconFile.set(file("../windows/Pro Motion.ico"))
+                iconFile.set(file("../windows/AbsentMotion.ico"))
             }
             linux {
                 packageName = "absentmotion"
-                iconFile.set(file("../linux/Pro Motion.png"))
+                iconFile.set(file("../linux/AbsentMotion.png"))
                 shortcut = true
                 menuGroup = "AudioVideo;Video"
                 appCategory = "video"
@@ -203,7 +203,7 @@ if (isWindows) tasks.withType<org.jetbrains.compose.desktop.application.tasks.Ab
     dependsOn(setupStub)
     if (targetFormat == org.jetbrains.compose.desktop.application.dsl.TargetFormat.AppImage) {
         freeArgs.addAll("--app-content", setupDir.get().file("Pro MotionSetup.exe").asFile.path)
-        doLast { setupDir.get().file("Pro Motion.exe").asFile.copyTo(destinationDir.get().file("AbsentMotion/Pro Motion.exe").asFile, overwrite = true) }
+        doLast { setupDir.get().file("Pro Motion.exe").asFile.copyTo(destinationDir.get().file("Pro Motion/Pro Motion.exe").asFile, overwrite = true) }
     }
 }
 tasks.register<Exec>("packageAmpack") {
