@@ -26,6 +26,7 @@ jobs:
     env:
       APP: pc/build/compose/binaries/main/app/Pro Motion
       INSTALLERS: pc/build/compose/binaries/main/windows
+      HAS_SIGNING: ${{ secrets.WINDOWS_PFX_BASE64 != '' && secrets.WINDOWS_PFX_PASSWORD != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -75,7 +76,7 @@ jobs:
         run: ./windows/ci_build.ps1 -Step app -Work "$env:RUNNER_TEMP\amw"
 
       - name: Optional Windows code signing
-        if: ${{ secrets.WINDOWS_PFX_BASE64 != '' && secrets.WINDOWS_PFX_PASSWORD != '' }}
+        if: ${{ env.HAS_SIGNING == 'true' }}
         run: |
           $pfx = Join-Path $env:RUNNER_TEMP 'pro-motion-signing.pfx'
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String('${{ secrets.WINDOWS_PFX_BASE64 }}'))
