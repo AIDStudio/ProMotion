@@ -1,6 +1,6 @@
 package android.content.res
 
-import app.absentmotion.desk.Strings
+import hu.aidstudio.promotion.desk.Strings
 
 object Resources {
     fun getString(id: Int): String = Strings.get(id)

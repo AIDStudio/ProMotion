@@ -26,23 +26,23 @@ kotlin {
 val runtimeStandins: SourceSet = sourceSets.create("runtimeStandins")
 
 val portedTextPhysics = tasks.register("portedTextPhysics") {
-    val source = file("../shared/kotlin/app/absentmotion/physics/TextPhysics.kt")
+    val source = file("../shared/kotlin/hu/aidstudio/promotion/physics/TextPhysics.kt")
     val out = layout.buildDirectory.dir("generated/portedPhysics")
     inputs.file(source)
     outputs.dir(out)
     doLast {
         val body = source.readText().substringAfter("private class DeterministicRng").replace("<Body, BodyFixture>", "").replace("World<Body>", "World")
-        out.get().file("PortedTextPhysics.kt").asFile.writeText("package app.absentmotion.physics.ported\n\nimport app.absentmotion.physics.*\nimport app.absentmotion.physics.rigid.*\nimport kotlin.math.*\n\nprivate class DeterministicRng$body")
+        out.get().file("PortedTextPhysics.kt").asFile.writeText("package hu.aidstudio.promotion.physics.ported\n\nimport hu.aidstudio.promotion.physics.*\nimport hu.aidstudio.promotion.physics.rigid.*\nimport kotlin.math.*\n\nprivate class DeterministicRng$body")
     }
 }
 kotlin.sourceSets.test {
     kotlin.srcDir(portedTextPhysics)
-    kotlin.srcDir("../ios/src/standins/kotlin/app/absentmotion/physics")
+    kotlin.srcDir("../ios/src/standins/kotlin/hu/aidstudio/promotion/physics")
 }
 
 val generateStrings = tasks.register("generateStrings") {
     val source = file("../shared/res/values/strings.xml")
-    val out = layout.buildDirectory.file("generated/strings/app/absentmotion/R.kt")
+    val out = layout.buildDirectory.file("generated/strings/hu/aidstudio/promotion/R.kt")
     inputs.file(source)
     outputs.file(out)
     doLast {
@@ -50,7 +50,7 @@ val generateStrings = tasks.register("generateStrings") {
         val names = Regex("<(string|plurals)\\s+name=\"([^\"]+)\"").findAll(text).map { it.groupValues[1] to it.groupValues[2] }.toList()
         val strings = names.filter { it.first == "string" }.map { it.second }.distinct()
         val plurals = names.filter { it.first == "plurals" }.map { it.second }.distinct()
-        val body = StringBuilder("package app.absentmotion\n\nobject R {\n    object string {\n")
+        val body = StringBuilder("package hu.aidstudio.promotion\n\nobject R {\n    object string {\n")
         strings.forEachIndexed { i, n -> body.append("        const val $n = ${0x7f100000 + i}\n") }
         body.append("    }\n    object plurals {\n")
         plurals.forEachIndexed { i, n -> body.append("        const val $n = ${0x7f110000 + i}\n") }
@@ -69,7 +69,7 @@ if (toolVerificationOff && gradle.startParameter.taskNames.any { name -> listOf(
 }
 
 val generateBuildConfig = tasks.register("generateBuildConfig") {
-    val out = layout.buildDirectory.file("generated/strings/app/absentmotion/BuildConfig.kt")
+    val out = layout.buildDirectory.file("generated/strings/hu/aidstudio/promotion/BuildConfig.kt")
     val version = rootDir.resolve("../version.properties").takeIf { it.isFile }?.readLines()?.associate { it.substringBefore('=').trim() to it.substringAfter('=', "").trim() }.orEmpty()
     inputs.property("version", version.toString())
     inputs.property("versionName", findProperty("amVersionName")?.toString() ?: version["versionName"].orEmpty())
@@ -77,7 +77,7 @@ val generateBuildConfig = tasks.register("generateBuildConfig") {
     inputs.property("testerBuild", testerBuild)
     outputs.file(out)
     doLast {
-        out.get().asFile.apply { parentFile.mkdirs(); writeText("package app.absentmotion\n\nobject BuildConfig {\n    const val APPLICATION_ID = \"hu.aidstudio.promotion.desktop\"\n    const val FLAVOR = \"desktop\"\n    const val DEBUG = false\n    const val COMPATIBLE = false\n    const val TOOL_VERIFY_OFF = ${toolVerificationOff || testerBuild}\n    const val TESTER = $testerBuild\n    const val VERSION_NAME = \"${findProperty("amVersionName") ?: version["versionName"]}\"\n    const val VERSION_CODE = ${version["versionCode"] ?: "500"}\n}\n") }
+        out.get().asFile.apply { parentFile.mkdirs(); writeText("package hu.aidstudio.promotion\n\nobject BuildConfig {\n    const val APPLICATION_ID = \"hu.aidstudio.promotion.desktop\"\n    const val FLAVOR = \"desktop\"\n    const val DEBUG = false\n    const val COMPATIBLE = false\n    const val TOOL_VERIFY_OFF = ${toolVerificationOff || testerBuild}\n    const val TESTER = $testerBuild\n    const val VERSION_NAME = \"${findProperty("amVersionName") ?: version["versionName"]}\"\n    const val VERSION_CODE = ${version["versionCode"] ?: "500"}\n}\n") }
     }
 }
 tasks.matching { it.name == "compileKotlin" }.configureEach { dependsOn(generateBuildConfig) }
@@ -140,7 +140,7 @@ tasks.withType<JavaExec>().matching { it.name == "run" }.configureEach {
 
 compose.desktop {
     application {
-        mainClass = "app.absentmotion.pc.MainKt"
+        mainClass = "hu.aidstudio.promotion.pc.MainKt"
         nativeDistributions {
             if (!isWindows) targetFormats(if (isMac) org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg else org.jetbrains.compose.desktop.application.dsl.TargetFormat.Deb)
             packageName = if (isMac) macAppName else "Pro Motion"
@@ -150,9 +150,9 @@ compose.desktop {
             if (isWindows) jvmArgs += listOf("-XX:SharedArchiveFile=$appArchive", "-XX:+AutoCreateSharedArchive", "-XX:+VerifySharedSpaces", "-Dam.cdsArchive=$appArchive")
             modules("jdk.localedata", "jdk.management")
             macOS {
-                bundleID = if (testerBuild) "app.absentmotion.tester" else "app.absentmotion.desktop"
+                bundleID = if (testerBuild) "hu.aidstudio.promotion.tester" else "hu.aidstudio.promotion.desktop"
                 minimumSystemVersion = "11.0"
-                iconFile.set(file("../macos/AbsentMotion.icns"))
+                iconFile.set(file("../macos/ProMotion.icns"))
                 infoPlist {
                     extraKeysRawXml = "<key>NSCameraUsageDescription</key><string>Pro Motion uses the camera to take photos and record videos for your project.</string><key>NSMicrophoneUsageDescription</key><string>Pro Motion uses the microphone to record sound with your videos.</string><key>NSLocalNetworkUsageDescription</key><string>Pro Motion uses your Wi-Fi to send projects between your phone and this computer.</string>"
                 }
@@ -162,11 +162,11 @@ compose.desktop {
             }
             if (!isMac) vendor = "Pro Motion"
             windows {
-                iconFile.set(file("../windows/AbsentMotion.ico"))
+                iconFile.set(file("../windows/ProMotion.ico"))
             }
             linux {
                 packageName = "promotion"
-                iconFile.set(file("../linux/AbsentMotion.png"))
+                iconFile.set(file("../linux/ProMotion.png"))
                 shortcut = true
                 menuGroup = "AudioVideo;Video"
                 appCategory = "video"
@@ -267,7 +267,7 @@ if (macArch != null) tasks.matching { it.name == "createDistributable" }.configu
 val renderCheck = tasks.register<JavaExec>("renderCheck") {
     dependsOn(nativeBuild, tasks.named("classes"))
     classpath = sourceSets.main.get().runtimeClasspath
-    mainClass = "app.absentmotion.pc.MainKt"
+    mainClass = "hu.aidstudio.promotion.pc.MainKt"
     args("--render-check")
     systemProperty("java.awt.headless", "true")
     systemProperty("am.assets", file("../shared/assets").absolutePath)
@@ -280,7 +280,7 @@ val renderCheck = tasks.register<JavaExec>("renderCheck") {
 val sceneCheck = tasks.register<JavaExec>("sceneCheck") {
     dependsOn(nativeBuild, tasks.named("classes"))
     classpath = sourceSets.main.get().runtimeClasspath
-    mainClass = "app.absentmotion.pc.MainKt"
+    mainClass = "hu.aidstudio.promotion.pc.MainKt"
     args("--scene-check")
     systemProperty("java.awt.headless", "true")
     systemProperty("am.assets", file("../shared/assets").absolutePath)
@@ -334,7 +334,7 @@ tasks.test {
 }
 
 tasks.named<Jar>("jar") { from(runtimeStandins.output) }
-tasks.processResources { from("../windows/AbsentMotion.ico") }
+tasks.processResources { from("../windows/ProMotion.ico") }
 
 tasks.register("installMac") {
     onlyIf { isMac }

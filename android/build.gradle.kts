@@ -27,7 +27,7 @@ if (toolVerificationOff && gradle.startParameter.taskNames.any { it.contains("Re
 
 android {
     // Keep the source namespace stable; the installed Android package ID is configured below.
-    namespace = "app.absentmotion"
+    namespace = "hu.aidstudio.promotion"
 
     packaging {
         jniLibs { useLegacyPackaging = true }

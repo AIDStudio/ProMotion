@@ -2,9 +2,9 @@ package android.media
 
 import android.content.Context
 import android.net.Uri
-import app.absentmotion.media.MediaEngine
-import app.absentmotion.desk.DeskProbe
-import app.absentmotion.desk.DeskStream
+import hu.aidstudio.promotion.media.MediaEngine
+import hu.aidstudio.promotion.desk.DeskProbe
+import hu.aidstudio.promotion.desk.DeskStream
 import java.io.File
 import java.nio.ByteBuffer
 

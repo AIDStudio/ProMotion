@@ -7,12 +7,12 @@
 static constexpr UINT_PTR kKeyMenuSubclassId = 0x414D4B4D;
 
 static UINT menuMessage() {
-    static UINT message = RegisterWindowMessageW(L"AbsentMotionSystemMenu");
+    static UINT message = RegisterWindowMessageW(L"ProMotionSystemMenu");
     return message;
 }
 
 static UINT suppressMenuMessage() {
-    static UINT message = RegisterWindowMessageW(L"AbsentMotionSuppressKeyMenu");
+    static UINT message = RegisterWindowMessageW(L"ProMotionSuppressKeyMenu");
     return message;
 }
 

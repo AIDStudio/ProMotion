@@ -27,7 +27,7 @@
 
 ## About
 
-**Pro Motion** is a cross-platform video, animation and motion graphics editor. It is built on the open-source AbsentMotion codebase and is being continued and adapted by AIDStudio under the Pro Motion name.
+**Pro Motion** is a cross-platform video, animation and motion graphics editor. It is built on the open-source ProMotion codebase and is being continued and adapted by AIDStudio under the Pro Motion name.
 
 The project aims to provide a consistent editing experience on Android and desktop computers. It uses shared Kotlin/Compose code and a native C++/Skia engine, with separate Android and PC application modules.
 
@@ -196,6 +196,6 @@ Do not disclose security vulnerabilities in public issues. Follow the process de
 
 ## Licence and origins
 
-The project source code is available under the terms of the [Apache License 2.0](LICENSE). Pro Motion is an independently developed continuation based on the AbsentMotion codebase. Original copyright and attribution notices are retained in [NOTICE](NOTICE); third-party component licence information is available in [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).
+The project source code is available under the terms of the [Apache License 2.0](LICENSE). Pro Motion is an independently developed continuation based on the ProMotion codebase. Original copyright and attribution notices are retained in [NOTICE](NOTICE); third-party component licence information is available in [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).
 
 The licence and NOTICE file must be retained when redistributing the project. Pro Motion does not claim affiliation with or official endorsement by Adobe, Alight Motion or CapCut.

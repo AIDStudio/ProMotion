@@ -3,7 +3,7 @@
 package androidx.compose.ui.graphics.vector
 
 import androidx.compose.ui.graphics.Path
-import app.absentmotion.ios.Drawn
+import hu.aidstudio.promotion.ios.Drawn
 import platform.CoreGraphics.CGPathAddPath
 
 class PathParser {

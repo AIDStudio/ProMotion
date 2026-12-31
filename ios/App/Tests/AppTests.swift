@@ -1,4 +1,4 @@
-@testable import AbsentMotion
+@testable import ProMotion
 import AmApp
 import AVFoundation
 import SwiftUI

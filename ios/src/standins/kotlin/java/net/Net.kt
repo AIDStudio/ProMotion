@@ -2,7 +2,7 @@
 
 package java.net
 
-import app.absentmotion.ios.copied
+import hu.aidstudio.promotion.ios.copied
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException

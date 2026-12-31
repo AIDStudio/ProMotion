@@ -1,6 +1,6 @@
 package org.dyn4j.geometry
 
-typealias Geometry = app.absentmotion.physics.rigid.Geometry
-typealias MassType = app.absentmotion.physics.rigid.MassType
-typealias Polygon = app.absentmotion.physics.rigid.Polygon
-typealias Vector2 = app.absentmotion.physics.rigid.Vector2
+typealias Geometry = hu.aidstudio.promotion.physics.rigid.Geometry
+typealias MassType = hu.aidstudio.promotion.physics.rigid.MassType
+typealias Polygon = hu.aidstudio.promotion.physics.rigid.Polygon
+typealias Vector2 = hu.aidstudio.promotion.physics.rigid.Vector2

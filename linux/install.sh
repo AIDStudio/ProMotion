@@ -21,7 +21,7 @@ case "${1:-}" in
         rm -f "$DESKTOP" "$ICON" "$MIME"
         if [ -L "$BIN/absentmotion" ]; then rm -f "$BIN/absentmotion"; fi
         refresh
-        echo "AbsentMotion was removed. Your projects stay in ${XDG_DATA_HOME:-$HOME/.local/share}/absentmotion."
+        echo "ProMotion was removed. Your projects stay in ${XDG_DATA_HOME:-$HOME/.local/share}/absentmotion."
         exit 0
         ;;
     "") ;;
@@ -31,13 +31,13 @@ case "${1:-}" in
         ;;
 esac
 
-if [ ! -x "$SOURCE/bin/AbsentMotion" ]; then
-    echo "Run install.sh from the unpacked AbsentMotion folder." >&2
+if [ ! -x "$SOURCE/bin/ProMotion" ]; then
+    echo "Run install.sh from the unpacked ProMotion folder." >&2
     exit 1
 fi
 case "$TARGET" in
     *[\"\`\$\\%]*)
-        echo "Your home folder path has a character a menu entry cannot hold. Start AbsentMotion with $SOURCE/bin/absentmotion.sh instead." >&2
+        echo "Your home folder path has a character a menu entry cannot hold. Start ProMotion with $SOURCE/bin/absentmotion.sh instead." >&2
         exit 1
         ;;
 esac
@@ -49,14 +49,14 @@ if [ "$SOURCE" != "$TARGET" ]; then
     rm -rf "$TARGET"
     mv "$TARGET.new" "$TARGET"
 fi
-chmod 755 "$TARGET/bin/AbsentMotion" "$TARGET/bin/absentmotion.sh" "$TARGET/install.sh"
+chmod 755 "$TARGET/bin/ProMotion" "$TARGET/bin/absentmotion.sh" "$TARGET/install.sh"
 
 mkdir -p "$(dirname "$DESKTOP")" "$(dirname "$ICON")" "$(dirname "$MIME")" "$BIN"
-cp "$TARGET/lib/AbsentMotion.png" "$ICON"
+cp "$TARGET/lib/ProMotion.png" "$ICON"
 cat > "$DESKTOP" <<EOF
 [Desktop Entry]
 Type=Application
-Name=AbsentMotion
+Name=ProMotion
 Comment=Video and motion graphics editor
 Exec="$TARGET/bin/absentmotion.sh" %F
 Icon=$ICON
@@ -69,7 +69,7 @@ cat > "$MIME" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-absentmotion-project">
-    <comment>AbsentMotion project</comment>
+    <comment>ProMotion project</comment>
     <glob pattern="*.absproj"/>
     <glob pattern="*.amproj"/>
   </mime-type>
@@ -78,6 +78,6 @@ EOF
 ln -sf "$TARGET/bin/absentmotion.sh" "$BIN/absentmotion"
 refresh
 
-echo "AbsentMotion is installed in $TARGET."
+echo "ProMotion is installed in $TARGET."
 echo "Start it from your app menu, or run: $BIN/absentmotion"
 echo "Remove it with: $TARGET/install.sh --uninstall"

@@ -34,8 +34,8 @@ Az aláírás opcionális. A GitHub Actions repository secrets között az aláb
 - `WINDOWS_PFX_BASE64`: a kódaláíró PFX tanúsítvány Base64 formában.
 - `WINDOWS_PFX_PASSWORD`: a PFX jelszava.
 
-Ha mindkettő be van állítva, a workflow aláírja a Pro Motion saját EXE/DLL fájljait és a telepítőt, majd ellenőrzi az aláírásokat. Ha nincsenek beállítva, a build aláíratlanul készül el. A korábbi AbsentMotion SignPath projektazonosítóra már nem támaszkodik.
+Ha mindkettő be van állítva, a workflow aláírja a Pro Motion saját EXE/DLL fájljait és a telepítőt, majd ellenőrzi az aláírásokat. Ha nincsenek beállítva, a build aláíratlanul készül el. A korábbi ProMotion SignPath projektazonosítóra már nem támaszkodik.
 
 ## Belső kompatibilitási nevek
 
-A Kotlin forráscsomagok és néhány belső asset-/projektformátum-azonosító továbbra is az eredeti upstream `app.absentmotion` és `application/x-absentmotion-project` neveket használja. Ezek nem a felhasználó által látott alkalmazásnevek és nem az Android package ID-k. Átnevezésük külön kompatibilitási migrációt igényelne, ezért a buildrendszer-átállás nem változtatja meg őket.
+A Kotlin forráscsomagok és néhány belső asset-/projektformátum-azonosító továbbra is az eredeti upstream `hu.aidstudio.promotion` és `application/x-absentmotion-project` neveket használja. Ezek nem a felhasználó által látott alkalmazásnevek és nem az Android package ID-k. Átnevezésük külön kompatibilitási migrációt igényelne, ezért a buildrendszer-átállás nem változtatja meg őket.

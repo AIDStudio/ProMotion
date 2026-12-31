@@ -1,4 +1,4 @@
 package org.dyn4j.world
 
-typealias ManifoldCollisionData<T, E> = app.absentmotion.physics.rigid.ManifoldCollisionData
-typealias World<T> = app.absentmotion.physics.rigid.World
+typealias ManifoldCollisionData<T, E> = hu.aidstudio.promotion.physics.rigid.ManifoldCollisionData
+typealias World<T> = hu.aidstudio.promotion.physics.rigid.World

@@ -8,40 +8,40 @@ BRIDGES = [
     {
         "prefix": "Java_app_absentmotion_pc_engine_DesktopNative_",
         "sources": ["pc/native/desktop_jni.cpp", "pc/native/priority.cpp", "pc/native/video_ffamp.cpp", "macos/native/faces.mm", "macos/native/subjects.mm"],
-        "kotlin": "pc/src/main/kotlin/app/absentmotion/pc/engine/DesktopNative.kt",
+        "kotlin": "pc/src/main/kotlin/hu/aidstudio/promotion/pc/engine/DesktopNative.kt",
         "object": "DesktopNative",
-        "package": "app.absentmotion.pc.engine",
+        "package": "hu.aidstudio.promotion.pc.engine",
         "visibility": "",
-        "out": "ios/src/standins/kotlin/app/absentmotion/pc/engine/DesktopNative.kt",
+        "out": "ios/src/standins/kotlin/hu/aidstudio/promotion/pc/engine/DesktopNative.kt",
         "imports": ["java.nio.ByteBuffer"],
         "skip": {"render"},
     },
     {
         "prefix": "Java_app_absentmotion_media_FfampNative_",
         "sources": ["pc/native/media_ffamp.cpp"],
-        "kotlin": "pc/src/standins/kotlin/app/absentmotion/media/FfampEngine.kt",
+        "kotlin": "pc/src/standins/kotlin/hu/aidstudio/promotion/media/FfampEngine.kt",
         "object": "FfampNative",
-        "package": "app.absentmotion.media",
+        "package": "hu.aidstudio.promotion.media",
         "visibility": "internal ",
-        "out": "ios/src/standins/kotlin/app/absentmotion/media/FfampNative.kt",
+        "out": "ios/src/standins/kotlin/hu/aidstudio/promotion/media/FfampNative.kt",
         "imports": [],
         "skip": set(),
     },
     {
         "prefix": "Java_app_absentmotion_audio_NativeFx_",
         "sources": ["shared/cpp/audio_fx_jni.cpp"],
-        "kotlin": "shared/kotlin/app/absentmotion/audio/FxRack.kt",
+        "kotlin": "shared/kotlin/hu/aidstudio/promotion/audio/FxRack.kt",
         "object": "NativeFxJni",
-        "package": "app.absentmotion.audio",
+        "package": "hu.aidstudio.promotion.audio",
         "visibility": "internal ",
-        "out": "ios/src/standins/kotlin/app/absentmotion/audio/NativeFxJni.kt",
+        "out": "ios/src/standins/kotlin/hu/aidstudio/promotion/audio/NativeFxJni.kt",
         "imports": [],
         "skip": set(),
     },
 ]
 
 
-def ai(name, source, kotlin, package="app.absentmotion.ai", skip=(), imports=()):
+def ai(name, source, kotlin, package="hu.aidstudio.promotion.ai", skip=(), imports=()):
     return {
         "prefix": f"Java_{package.replace('.', '_')}_{name}_",
         "sources": [source],
@@ -57,14 +57,14 @@ def ai(name, source, kotlin, package="app.absentmotion.ai", skip=(), imports=())
 
 
 BRIDGES += [
-    ai("Whisper", "shared/cpp/whisper_jni.cpp", "shared/kotlin/app/absentmotion/ai/Captions.kt", imports=["java.util.function.IntConsumer"]),
-    dict(ai("NoiseReduction", "shared/cpp/denoise_jni.cpp", "shared/kotlin/app/absentmotion/ai/NoiseReduction.kt"), sources=["shared/cpp/denoise_jni.cpp", "shared/cpp/dpdfnet_jni.cpp"]),
-    ai("AiNative", "pc/native/ai_desktop.cpp", "shared/kotlin/app/absentmotion/ai/AiNative.kt", skip={"nativeCutout"}, imports=["android.graphics.Bitmap"]),
-    ai("DeskAiNative", "pc/native/ai_desktop.cpp", "pc/src/standins/kotlin/app/absentmotion/ai/DeskAiNative.kt"),
-    ai("BackgroundRemoval", "shared/cpp/absent_bg_jni.cpp", "pc/src/standins/kotlin/app/absentmotion/ai/DeskBackgroundRemoval.kt"),
-    ai("FaceDetector", "shared/cpp/faces_jni.cpp", "shared/kotlin/app/absentmotion/media/FaceDetector.kt", "app.absentmotion.media"),
-    ai("MotionTracker", "shared/cpp/tracker_jni.cpp", "shared/kotlin/app/absentmotion/media/MotionTracker.kt", "app.absentmotion.media"),
-    ai("ObjectTracker", "shared/cpp/faces_jni.cpp", "shared/kotlin/app/absentmotion/media/ObjectTracker.kt", "app.absentmotion.media"),
+    ai("Whisper", "shared/cpp/whisper_jni.cpp", "shared/kotlin/hu/aidstudio/promotion/ai/Captions.kt", imports=["java.util.function.IntConsumer"]),
+    dict(ai("NoiseReduction", "shared/cpp/denoise_jni.cpp", "shared/kotlin/hu/aidstudio/promotion/ai/NoiseReduction.kt"), sources=["shared/cpp/denoise_jni.cpp", "shared/cpp/dpdfnet_jni.cpp"]),
+    ai("AiNative", "pc/native/ai_desktop.cpp", "shared/kotlin/hu/aidstudio/promotion/ai/AiNative.kt", skip={"nativeCutout"}, imports=["android.graphics.Bitmap"]),
+    ai("DeskAiNative", "pc/native/ai_desktop.cpp", "pc/src/standins/kotlin/hu/aidstudio/promotion/ai/DeskAiNative.kt"),
+    ai("BackgroundRemoval", "shared/cpp/absent_bg_jni.cpp", "pc/src/standins/kotlin/hu/aidstudio/promotion/ai/DeskBackgroundRemoval.kt"),
+    ai("FaceDetector", "shared/cpp/faces_jni.cpp", "shared/kotlin/hu/aidstudio/promotion/media/FaceDetector.kt", "hu.aidstudio.promotion.media"),
+    ai("MotionTracker", "shared/cpp/tracker_jni.cpp", "shared/kotlin/hu/aidstudio/promotion/media/MotionTracker.kt", "hu.aidstudio.promotion.media"),
+    ai("ObjectTracker", "shared/cpp/faces_jni.cpp", "shared/kotlin/hu/aidstudio/promotion/media/ObjectTracker.kt", "hu.aidstudio.promotion.media"),
 ]
 
 
@@ -160,8 +160,8 @@ def main():
             "",
             f"package {bridge['package']}",
             "",
-            "import app.absentmotion.ios.*",
-            "import app.absentmotion.ios.engine.*",
+            "import hu.aidstudio.promotion.ios.*",
+            "import hu.aidstudio.promotion.ios.engine.*",
             *[f"import {i}" for i in bridge["imports"]],
             "",
             f"{bridge['visibility']}object {bridge['object']} {{",

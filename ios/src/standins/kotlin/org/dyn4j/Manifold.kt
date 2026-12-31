@@ -1,3 +1,3 @@
 package org.dyn4j.collision.manifold
 
-typealias Manifold = app.absentmotion.physics.rigid.Manifold
+typealias Manifold = hu.aidstudio.promotion.physics.rigid.Manifold

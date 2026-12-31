@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 ROOT="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
-APP="${1:?usage: macos/bundle_check.sh <AbsentMotion.app> [gradle test arguments]}"
+APP="${1:?usage: macos/bundle_check.sh <ProMotion.app> [gradle test arguments]}"
 shift
 RES="$APP/Contents/app/resources"
 LIB="$RES/libamdesktop.dylib"
@@ -19,4 +19,4 @@ echo "no FFmpeg in the app, libamdesktop.dylib carries FFamp"
 ARCH="$(lipo -archs "$LIB")"
 [ "$ARCH" = x86_64 ] && ARCH=x64
 cd "$ROOT/pc"
-./gradlew -Ptarget=macos-$ARCH test -x nativeBuild --tests 'app.absentmotion.media.*' "$@"
+./gradlew -Ptarget=macos-$ARCH test -x nativeBuild --tests 'hu.aidstudio.promotion.media.*' "$@"
