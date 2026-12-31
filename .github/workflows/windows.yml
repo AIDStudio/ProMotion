@@ -77,10 +77,13 @@ jobs:
 
       - name: Optional Windows code signing
         if: ${{ env.HAS_SIGNING == 'true' }}
+        env:
+          WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+          WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
         run: |
           $pfx = Join-Path $env:RUNNER_TEMP 'pro-motion-signing.pfx'
-          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String('${{ secrets.WINDOWS_PFX_BASE64 }}'))
-          $password = ConvertTo-SecureString '${{ secrets.WINDOWS_PFX_PASSWORD }}' -AsPlainText -Force
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_PFX_BASE64))
+          $password = ConvertTo-SecureString $env:WINDOWS_PFX_PASSWORD -AsPlainText -Force
           $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
           if (-not $cert) { throw 'Could not import the Windows signing certificate.' }
           $files = @(
