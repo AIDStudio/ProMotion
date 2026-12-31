@@ -12,6 +12,6 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "ProMotion"
+rootProject.name = "Pro Motion"
 include(":app")
 project(":app").projectDir = file("android")
