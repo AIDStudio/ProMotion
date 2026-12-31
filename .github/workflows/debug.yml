@@ -119,9 +119,9 @@ jobs:
             echo "- APK output folder: dist/debug/"
             echo ""
             for apk in "$DEST"/*.apk; do
-              echo "- `$(basename "$apk")` ($(stat -c%s "$apk") bytes)"
+              echo "- $(basename "$apk") ($(stat -c%s "$apk") bytes)"
             done
-            echo "- SHA-256 checksums: `dist/debug/SHA256SUMS.txt`"
+            echo "- SHA-256 checksums: dist/debug/SHA256SUMS.txt"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Debug APKs
