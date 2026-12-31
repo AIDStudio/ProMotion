@@ -36,7 +36,7 @@ The build produces separate artifacts:
 - `pro-motion-release-compat-arm64-and-32bit`
 - `pro-motion-release-x86_64`
 
-Open the completed workflow run and download the required artifact from its **Artifacts** section. Release builds are optimized and minified. The current APK workflow validates unsigned APK packaging; it does not automatically sign APKs with a private release key. Do not treat an unsigned APK as a signed production release.
+Open the completed workflow run and download the required artifact from its **Artifacts** section. Release builds are optimized and minified. The APK release workflow uses the same four secrets when all are configured. With complete secrets, Gradle signs the APKs and the workflow validates their signatures; if one or more secrets are missing, the APKs are built unsigned. Do not distribute unsigned APKs as signed production releases.
 
 ## 3. Release signing
 
@@ -49,7 +49,7 @@ The separate AAB workflow supports these repository secrets:
 - `RELEASE_KEY_ALIAS`
 - `RELEASE_KEY_PASSWORD`
 
-The AAB workflow writes a temporary `android/signing.properties` file and removes the signing material after the build. The APK release workflow currently produces unsigned APKs; configure an equivalent protected signing step before distributing signed APKs.
+Both the AAB and APK release workflows write a temporary `android/signing.properties` file when all four secrets are present. The APK workflow validates signed output against the configured release certificate. Keep the keystore and passwords in GitHub Secrets, never in source control.
 
 ## 4. Local build output locations
 
