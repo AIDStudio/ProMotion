@@ -2,7 +2,7 @@ param([string]$App = '', [string]$Version = '', [string]$Out = '', [switch]$Xpre
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 if (-not $Version) { $Version = ((Get-Content (Join-Path $root 'version.properties')) | Where-Object { $_ -like 'versionName=*' } | Select-Object -First 1).Split('=')[1].Trim() }
-if (-not $App) { $App = Join-Path $root 'pc/build/compose/binaries/main/app/AbsentMotion' }
+if (-not $App) { $App = Join-Path $root 'pc/build/compose/binaries/main/app/Pro Motion' }
 if (-not $Out) { $Out = Join-Path $root 'pc/build/compose/binaries/main/setup' }
 if (-not $Build) { $Build = Join-Path $root 'pc/build/setup-win' }
 if (-not $StubOnly -and -not (Test-Path (Join-Path $App 'Pro Motion.exe'))) { throw "No app image in $App; run gradlew createDistributable first" }
