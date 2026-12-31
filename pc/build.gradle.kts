@@ -63,7 +63,7 @@ tasks.matching { it.name == "compileKotlin" }.configureEach { dependsOn(generate
 
 val toolVerificationOff = findProperty("toolVerificationOff")?.toString() == "true"
 val testerBuild = findProperty("testerBuild")?.toString() == "true"
-val macAppName = if (testerBuild) "AbsentMotion Tester" else "AbsentMotion"
+val macAppName = if (testerBuild) "Pro Motion Tester" else "Pro Motion"
 if (toolVerificationOff && gradle.startParameter.taskNames.any { name -> listOf("createDistributable", "package", "installMac", "Ampack", "setupStub", "createRelease").any { name.contains(it, ignoreCase = true) } }) {
     throw GradleException("toolVerificationOff is for ./gradlew run only: packaged builds always check tool signatures")
 }
@@ -143,7 +143,7 @@ compose.desktop {
         mainClass = "app.absentmotion.pc.MainKt"
         nativeDistributions {
             if (!isWindows) targetFormats(if (isMac) org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg else org.jetbrains.compose.desktop.application.dsl.TargetFormat.Deb)
-            packageName = if (isMac) macAppName else "AbsentMotion"
+            packageName = if (isMac) macAppName else "Pro Motion"
             packageVersion = rootDir.resolve("../version.properties").readLines().first { it.startsWith("versionName=") }.substringAfter('=').trim()
             jvmArgs += gcFlags + "-Dapple.awt.application.name=$macAppName"
             if (isMac && macArch == null) jvmArgs += "-XX:SharedArchiveFile=\$APPDIR/app.jsa"
@@ -152,28 +152,28 @@ compose.desktop {
             macOS {
                 bundleID = if (testerBuild) "app.absentmotion.tester" else "app.absentmotion.desktop"
                 minimumSystemVersion = "11.0"
-                iconFile.set(file("../macos/AbsentMotion.icns"))
+                iconFile.set(file("../macos/Pro Motion.icns"))
                 infoPlist {
-                    extraKeysRawXml = "<key>NSCameraUsageDescription</key><string>AbsentMotion uses the camera to take photos and record videos for your project.</string><key>NSMicrophoneUsageDescription</key><string>AbsentMotion uses the microphone to record sound with your videos.</string><key>NSLocalNetworkUsageDescription</key><string>AbsentMotion uses your Wi-Fi to send projects between your phone and this computer.</string>"
+                    extraKeysRawXml = "<key>NSCameraUsageDescription</key><string>Pro Motion uses the camera to take photos and record videos for your project.</string><key>NSMicrophoneUsageDescription</key><string>Pro Motion uses the microphone to record sound with your videos.</string><key>NSLocalNetworkUsageDescription</key><string>Pro Motion uses your Wi-Fi to send projects between your phone and this computer.</string>"
                 }
-                fileAssociation("application/x-absentmotion-project", "absproj", "AbsentMotion project")
-                fileAssociation("application/x-absentmotion-project", "amproj", "AbsentMotion project")
-                fileAssociation("text/xml", "xml", "AbsentMotion scene")
+                fileAssociation("application/x-absentmotion-project", "absproj", "Pro Motion project")
+                fileAssociation("application/x-absentmotion-project", "amproj", "Pro Motion project")
+                fileAssociation("text/xml", "xml", "Pro Motion scene")
             }
-            if (!isMac) vendor = "AbsentMotion"
+            if (!isMac) vendor = "Pro Motion"
             windows {
-                iconFile.set(file("../windows/AbsentMotion.ico"))
+                iconFile.set(file("../windows/Pro Motion.ico"))
             }
             linux {
                 packageName = "absentmotion"
-                iconFile.set(file("../linux/AbsentMotion.png"))
+                iconFile.set(file("../linux/Pro Motion.png"))
                 shortcut = true
                 menuGroup = "AudioVideo;Video"
                 appCategory = "video"
                 debMaintainer = "noreply@absentmotion.invalid"
-                fileAssociation("application/x-absentmotion-project", "absproj", "AbsentMotion project")
-                fileAssociation("application/x-absentmotion-project", "amproj", "AbsentMotion project")
-                fileAssociation("text/xml", "xml", "AbsentMotion scene")
+                fileAssociation("application/x-absentmotion-project", "absproj", "Pro Motion project")
+                fileAssociation("application/x-absentmotion-project", "amproj", "Pro Motion project")
+                fileAssociation("text/xml", "xml", "Pro Motion scene")
             }
             appResourcesRootDir.set(project.layout.buildDirectory.dir("app-resources"))
         }
@@ -192,7 +192,7 @@ val prepareResources = tasks.register<Sync>("prepareResources") {
 tasks.matching { it.name == "createDistributable" || it.name.startsWith("prepareAppResources") }.configureEach { dependsOn(prepareResources) }
 tasks.matching { Regex("create(Release)?Distributable|package(Release)?(Dmg|Msi|Deb|Exe|Pkg|Rpm)").matches(it.name) }.configureEach { outputs.upToDateWhen { false } }
 val setupDir = layout.buildDirectory.dir("setup-stub")
-val setupNameArgs = if (testerBuild) arrayOf("-DefaultName", "AbsentMotion Tester", "-UpgradeCode", "{8E1D4C27-6B3A-4F95-A0C8-7D2E9B5F1A64}") else emptyArray()
+val setupNameArgs = if (testerBuild) arrayOf("-DefaultName", "Pro Motion Tester", "-UpgradeCode", "{8E1D4C27-6B3A-4F95-A0C8-7D2E9B5F1A64}") else emptyArray()
 val appVersion = rootDir.resolve("../version.properties").readLines().first { it.startsWith("versionName=") }.substringAfter('=').trim()
 val setupStub = tasks.register<Exec>("setupStub") {
     onlyIf { isWindows }
@@ -202,15 +202,15 @@ val setupStub = tasks.register<Exec>("setupStub") {
 if (isWindows) tasks.withType<org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask>().configureEach {
     dependsOn(setupStub)
     if (targetFormat == org.jetbrains.compose.desktop.application.dsl.TargetFormat.AppImage) {
-        freeArgs.addAll("--app-content", setupDir.get().file("AbsentMotionSetup.exe").asFile.path)
-        doLast { setupDir.get().file("AbsentMotion.exe").asFile.copyTo(destinationDir.get().file("AbsentMotion/AbsentMotion.exe").asFile, overwrite = true) }
+        freeArgs.addAll("--app-content", setupDir.get().file("Pro MotionSetup.exe").asFile.path)
+        doLast { setupDir.get().file("Pro Motion.exe").asFile.copyTo(destinationDir.get().file("AbsentMotion/Pro Motion.exe").asFile, overwrite = true) }
     }
 }
 tasks.register<Exec>("packageAmpack") {
     onlyIf { isWindows }
     dependsOn("createDistributable")
     commandLine("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "../windows/setup/build.ps1", "-Version", appVersion,
-        "-App", layout.buildDirectory.dir("compose/binaries/main/app/AbsentMotion").get().asFile.path, "-Out", layout.buildDirectory.dir("compose/binaries/main/ampack").get().asFile.path, *setupNameArgs)
+        "-App", layout.buildDirectory.dir("compose/binaries/main/app/Pro Motion").get().asFile.path, "-Out", layout.buildDirectory.dir("compose/binaries/main/ampack").get().asFile.path, *setupNameArgs)
 }
 tasks.matching { it.name == "createRuntimeImage" }.configureEach {
     inputs.property("javaHome", System.getProperty("java.home"))
@@ -334,7 +334,7 @@ tasks.test {
 }
 
 tasks.named<Jar>("jar") { from(runtimeStandins.output) }
-tasks.processResources { from("../windows/AbsentMotion.ico") }
+tasks.processResources { from("../windows/Pro Motion.ico") }
 
 tasks.register("installMac") {
     onlyIf { isMac }
