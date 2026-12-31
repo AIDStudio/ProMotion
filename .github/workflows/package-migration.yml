@@ -1,0 +1,51 @@
+name: Pro Motion package migration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/package-migration.yml"
+      - "scripts/migrate_pro_motion.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pro-motion-package-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Migrate Android, shared, desktop and iOS identifiers
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Apply coordinated migration
+        run: python3 scripts/migrate_pro_motion.py
+
+      - name: Verify legacy package identifiers
+        shell: bash
+        run: |
+          if grep -RIn --exclude-dir=.git --exclude='*.lock' 'app\.absentmotion' android shared pc ios; then
+            echo "Legacy Kotlin/Java package identifier remains."
+            exit 1
+          fi
+          grep -n 'namespace = "hu.aidstudio.promotion"' android/build.gradle.kts
+
+      - name: Commit migration
+        shell: bash
+        run: |
+          if git diff --quiet; then
+            echo "No migration changes were necessary."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Migrate Android, shared, desktop and iOS packages to Pro Motion"
+          git push
