@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.LayoutDirection
 enum class AppLanguage(val tag: String, val nativeName: String) {
     English("en", "English"),
     EnglishUk("en-GB", "English (UK)"),
+    Hungarian("hu", "Magyar"),
     Indonesian("id", "Bahasa Indonesia"),
     Hindi("hi", "हिन्दी"),
     Portuguese("pt-BR", "Português (Brasil)"),
