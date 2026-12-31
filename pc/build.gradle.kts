@@ -77,7 +77,7 @@ val generateBuildConfig = tasks.register("generateBuildConfig") {
     inputs.property("testerBuild", testerBuild)
     outputs.file(out)
     doLast {
-        out.get().asFile.apply { parentFile.mkdirs(); writeText("package app.absentmotion\n\nobject BuildConfig {\n    const val APPLICATION_ID = \"app.absentmotion\"\n    const val FLAVOR = \"desktop\"\n    const val DEBUG = false\n    const val COMPATIBLE = false\n    const val TOOL_VERIFY_OFF = ${toolVerificationOff || testerBuild}\n    const val TESTER = $testerBuild\n    const val VERSION_NAME = \"${findProperty("amVersionName") ?: version["versionName"]}\"\n    const val VERSION_CODE = ${version["versionCode"] ?: "500"}\n}\n") }
+        out.get().asFile.apply { parentFile.mkdirs(); writeText("package app.absentmotion\n\nobject BuildConfig {\n    const val APPLICATION_ID = \"hu.aidstudio.promotion.desktop\"\n    const val FLAVOR = \"desktop\"\n    const val DEBUG = false\n    const val COMPATIBLE = false\n    const val TOOL_VERIFY_OFF = ${toolVerificationOff || testerBuild}\n    const val TESTER = $testerBuild\n    const val VERSION_NAME = \"${findProperty("amVersionName") ?: version["versionName"]}\"\n    const val VERSION_CODE = ${version["versionCode"] ?: "500"}\n}\n") }
     }
 }
 tasks.matching { it.name == "compileKotlin" }.configureEach { dependsOn(generateBuildConfig) }
@@ -165,7 +165,7 @@ compose.desktop {
                 iconFile.set(file("../windows/AbsentMotion.ico"))
             }
             linux {
-                packageName = "absentmotion"
+                packageName = "promotion"
                 iconFile.set(file("../linux/AbsentMotion.png"))
                 shortcut = true
                 menuGroup = "AudioVideo;Video"
