@@ -84,8 +84,9 @@ jobs:
 
           collect_apk() {
             local variant="$1"
+            local abi="$2"
             local source="android/build/outputs/apk/$variant/debug"
-            local target="$DEST/ProMotion-debug-$variant-$APP_ABI.apk"
+            local target="$DEST/ProMotion-debug-$variant-$abi.apk"
             mapfile -t files < <(find "$source" -maxdepth 1 -type f -name '*.apk' -print)
             if [ "${#files[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one APK in $source, found ${#files[@]}"
@@ -98,9 +99,9 @@ jobs:
             echo "APK_OUTPUT=$target"
           }
 
-          collect_apk foss
-          collect_apk compat
-          collect_apk compat32
+          collect_apk foss "$APP_ABI"
+          collect_apk compat "$APP_ABI"
+          collect_apk compat32 armeabi-v7a
           (cd "$DEST" && sha256sum *.apk > SHA256SUMS.txt)
           echo "### Pro Motion Debug APK build" >> "$GITHUB_STEP_SUMMARY"
           echo "- ABI: $APP_ABI (compat32 is armeabi-v7a)" >> "$GITHUB_STEP_SUMMARY"
