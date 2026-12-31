@@ -77,23 +77,31 @@ jobs:
             --no-daemon
 
       - name: Collect, verify and name APK files
+        shell: sh
         run: |
-          set -euo pipefail
+          set -eu
           DEST="dist/debug"
           mkdir -p "$DEST"
 
           collect_apk() {
-            local variant="$1"
-            local abi="$2"
-            local source="android/build/outputs/apk/$variant/debug"
-            local target="$DEST/ProMotion-debug-$variant-$abi.apk"
-            mapfile -t files < <(find "$source" -maxdepth 1 -type f -name '*.apk' -print)
-            if [ "${#files[@]}" -ne 1 ]; then
-              echo "::error::Expected exactly one APK in $source, found ${#files[@]}"
+            variant="$1"
+            abi="$2"
+            source="android/build/outputs/apk/$variant/debug"
+            target="$DEST/ProMotion-debug-$variant-$abi.apk"
+
+            if [ ! -d "$source" ]; then
+              echo "::error::APK output directory does not exist: $source"
+              exit 1
+            fi
+
+            set -- "$source"/*.apk
+            if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+              echo "::error::Expected exactly one APK in $source"
               find "$source" -maxdepth 2 -type f -print || true
               exit 1
             fi
-            cp "${files[0]}" "$target"
+
+            cp "$1" "$target"
             "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$target"
             test -s "$target"
             echo "APK_OUTPUT=$target"
@@ -102,15 +110,19 @@ jobs:
           collect_apk foss "$APP_ABI"
           collect_apk compat "$APP_ABI"
           collect_apk compat32 armeabi-v7a
+
           (cd "$DEST" && sha256sum *.apk > SHA256SUMS.txt)
-          echo "### Pro Motion Debug APK build" >> "$GITHUB_STEP_SUMMARY"
-          echo "- ABI: $APP_ABI (compat32 is armeabi-v7a)" >> "$GITHUB_STEP_SUMMARY"
-          echo "- APK output folder: dist/debug/" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          for apk in "$DEST"/*.apk; do
-            printf -- '- `%s` (%s bytes)\n' "$(basename "$apk")" "$(stat -c%s "$apk")" >> "$GITHUB_STEP_SUMMARY"
-          done
-          echo "- SHA-256 checksums: `dist/debug/SHA256SUMS.txt`" >> "$GITHUB_STEP_SUMMARY"
+
+          {
+            echo "### Pro Motion Debug APK build"
+            echo "- ABI: $APP_ABI (compat32 is armeabi-v7a)"
+            echo "- APK output folder: dist/debug/"
+            echo ""
+            for apk in "$DEST"/*.apk; do
+              echo "- `$(basename "$apk")` ($(stat -c%s "$apk") bytes)"
+            done
+            echo "- SHA-256 checksums: `dist/debug/SHA256SUMS.txt`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Debug APKs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
