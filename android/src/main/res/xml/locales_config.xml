@@ -2,6 +2,7 @@
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
     <locale android:name="en-GB" />
+    <locale android:name="hu" />
     <locale android:name="id" />
     <locale android:name="hi" />
     <locale android:name="pt-BR" />
