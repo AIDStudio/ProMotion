@@ -263,10 +263,6 @@ jobs:
           python3 tools/api_floor.py --abi x86_64 android/build/outputs/apk/foss/release/*.apk
           python3 tools/api_floor.py --abi x86_64 --min 26 android/build/outputs/apk/compat/release/*.apk
 
-      - name: Remove release signing material
-        if: always()
-        run: rm -f android/signing.properties android/release-keystore.jks
-
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 60
