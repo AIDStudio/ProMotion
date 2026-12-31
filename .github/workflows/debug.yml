@@ -1,0 +1,120 @@
+name: Android Debug APK Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      abi:
+        description: Native ABI for the 64-bit APK variants
+        type: choice
+        options:
+          - arm64-v8a
+          - x86_64
+        default: arm64-v8a
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-debug-${{ github.ref }}-${{ inputs.abi || 'arm64-v8a' }}
+  cancel-in-progress: true
+
+jobs:
+  debug-apks:
+    name: Build and package Debug APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    container: debian:trixie
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+      APP_ABI: ${{ inputs.abi || 'arm64-v8a' }}
+
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: recursive
+
+      - name: Install Android SDK and NDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+
+      - name: Prepare source
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+
+      - name: Build Skia for selected ABI and 32-bit compatibility
+        run: |
+          if [ "$APP_ABI" = "x86_64" ]; then
+            tools/build_skia.sh x64
+            tools/build_skia.sh compat-x64
+          else
+            tools/build_skia.sh
+            tools/build_skia.sh compat
+          fi
+          tools/build_skia.sh compat32
+
+      - name: Build Debug APK variants
+        run: |
+          ./gradlew -PamAbi="$APP_ABI" \
+            :app:assembleFossDebug \
+            :app:assembleCompatDebug \
+            :app:assembleCompat32Debug \
+            --no-daemon
+
+      - name: Collect, verify and name APK files
+        run: |
+          set -euo pipefail
+          DEST="dist/debug"
+          mkdir -p "$DEST"
+
+          collect_apk() {
+            local variant="$1"
+            local source="android/build/outputs/apk/$variant/debug"
+            local target="$DEST/ProMotion-debug-$variant-$APP_ABI.apk"
+            mapfile -t files < <(find "$source" -maxdepth 1 -type f -name '*.apk' -print)
+            if [ "${#files[@]}" -ne 1 ]; then
+              echo "::error::Expected exactly one APK in $source, found ${#files[@]}"
+              find "$source" -maxdepth 2 -type f -print || true
+              exit 1
+            fi
+            cp "${files[0]}" "$target"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$target"
+            test -s "$target"
+            echo "APK_OUTPUT=$target"
+          }
+
+          collect_apk foss
+          collect_apk compat
+          collect_apk compat32
+          (cd "$DEST" && sha256sum *.apk > SHA256SUMS.txt)
+          echo "### Pro Motion Debug APK build" >> "$GITHUB_STEP_SUMMARY"
+          echo "- ABI: $APP_ABI (compat32 is armeabi-v7a)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- APK output folder: dist/debug/" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          for apk in "$DEST"/*.apk; do
+            printf -- '- `%s` (%s bytes)\n' "$(basename "$apk")" "$(stat -c%s "$apk")" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "- SHA-256 checksums: `dist/debug/SHA256SUMS.txt`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Debug APKs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pro-motion-debug-apks-${{ inputs.abi || 'arm64-v8a' }}
+          path: dist/debug/
+          if-no-files-found: error
+          retention-days: 14
