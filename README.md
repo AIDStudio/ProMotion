@@ -5,7 +5,7 @@
 # Pro Motion
 
 <p align="center">
-  **Nyílt forráskódú videó-, animáció- és motion graphics szerkesztő Androidra és asztali számítógépekre.**
+  **An open-source video, animation and motion graphics editor for Android and desktop.**
 </p>
 
 <p align="center">
@@ -16,194 +16,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AIDStudio/ProMotion/releases">Kiadások</a> ·
-  <a href="https://github.com/AIDStudio/ProMotion/actions">Build folyamatok</a> ·
-  <a href="docs/BUILD.md">Fordítási útmutató</a> ·
-  <a href="docs/PRO_MOTION_BUILD.md">Pro Motion build dokumentáció</a>
+  <a href="https://github.com/AIDStudio/ProMotion/releases">Releases</a> ·
+  <a href="https://github.com/AIDStudio/ProMotion/actions">Build workflows</a> ·
+  <a href="docs/BUILD.md">Build guide</a> ·
+  <a href="docs/PRO_MOTION_BUILD.md">Pro Motion build documentation</a>
 </p>
 
 ---
-
-# Magyar
-
-## A projektről
-
-A **Pro Motion** egy többplatformos videó-, animáció- és motion graphics szerkesztő. A projekt az AbsentMotion nyílt forráskódú kódbázisára épül, amelyet az AIDStudio Pro Motion néven fejleszt és alakít tovább.
-
-A cél egy egységes szerkesztői élmény biztosítása Androidon és asztali számítógépeken. A projekt közös Kotlin/Compose és natív C++/Skia alapokra épít; az Android és a PC-s alkalmazás külön platformmodulból készül.
-
-**Android alkalmazásazonosító:** `hu.aidstudio.promotion`
-
-**Jelenlegi projektverzió:** `6.1.1`  
-A verzióadatok forrása a gyökérben található `version.properties`.
-
-## Főbb képességek
-
-A kódbázisban elérhető szerkesztési rendszerek többek között:
-
-- **Réteg- és timeline szerkesztés:** videó-, kép-, szöveg-, hang-, alakzat- és egyéb rétegek kezelése, vágás, rendezés, csoportosítás.
-- **Keyframe animáció:** pozíció, méret, forgatás, átlátszóság, színek és effektparaméterek animálása, easing görbékkel.
-- **Effektek és átmenetek:** színkorrekció, blur, torzítás, stilizálás, mozgásalapú és egyéb vizuális effektek.
-- **Rajzolás és alakzatok:** vektoros útvonalak, maszkok, ecsetek, kitöltések, szegélyek, árnyékok és gradiensek.
-- **Szöveganimáció:** szövegrétegek, betűnkénti animációk, tipográfiai beállítások.
-- **Videós eszközök:** sebességmódosítás, freeze frame, követés, képkivágás és egyéb videófeldolgozási funkciók.
-- **3D funkciók:** 3D objektumok, kamera, fények és térbeli rétegkezelés.
-- **Hangkezelés:** hangsávok, hullámforma, hangerő, hanghatások és hanghoz kötött animációk.
-- **Import és export:** projekt- és médiaimport, videó-, hang- és képkimenetek a platformon elérhető kodekek és funkciók szerint.
-- **AI-alapú eszközök:** egyes feldolgozási funkciókhoz külön letölthető modellek szükségesek; a kompatibilitás eszköz- és platformfüggő.
-
-A felsorolás a projekt kódbázisának képességeit mutatja be. Az egyes funkciók elérhetősége, teljesítménye és kompatibilitása platformonként eltérhet.
-
-## Platformok és buildváltozatok
-
-### Android
-
-Az Android-alkalmazás a Gradle-alapú `android/` modulból készül, a közös forráskódot a `shared/` könyvtárral használja.
-
-| Változat | Minimum Android | ABI / cél |
-|---|---:|---|
-| FOSS | Android 13 / API 33 | arm64-v8a vagy x86_64 |
-| Compatible | Android 8 / API 26 | arm64-v8a vagy x86_64 |
-| Compatible 32-bit | Android 8 / API 26 | armeabi-v7a |
-
-A pontos támogatás a natív függőségektől és az eszköz képességeitől is függ. A FOSS és Compatible változatok funkciókészlete eltérhet.
-
-### Windows asztali alkalmazás
-
-A PC-s alkalmazás a `pc/` Compose Desktop modulra épül. A Windows x64 buildhez külön natív build- és csomagolófolyamat tartozik:
-
-- Windows x64 desktop alkalmazás.
-- Pro Motion nevű alkalmazásindító és telepítő.
-- Windows telepítőcsomag: `Pro-Motion-<verzió>-windows-x64-setup.exe`.
-- Frissítőcsomag: `Pro-Motion-<verzió>-windows-x64.ampack`.
-- GitHub Actions workflow: [windows.yml](.github/workflows/windows.yml).
-
-A Windows build infrastruktúrája be van állítva, de minden új forrásmódosítás után ellenőrizni kell a tényleges build eredményét. A workflow létrejötte önmagában nem jelent sikeres, tesztelt kiadást.
-
-### Egyéb asztali platformok
-
-A repository tartalmaz macOS- és Linux-specifikus buildkódot is. Ezek aktuális állapotát és kiadási készültségét külön kell ellenőrizni; ez a README nem állítja, hogy minden platformhoz jelenleg validált, letölthető Pro Motion kiadás tartozik.
-
-## Fordítás Androidra
-
-### Szükséges eszközök
-
-- JDK 21
-- Android SDK, Android Platform 37
-- Android Build Tools 37.0.0
-- Android NDK 30.0.16248370
-- CMake 3.31.6
-- Ninja
-- Git és a repository submodule-jai
-
-A repository gyökérkönyvtárából:
-
-```bash
-./gradlew :app:assembleFossRelease
-```
-
-Compatible változatok:
-
-```bash
-./gradlew :app:assembleCompatRelease :app:assembleCompat32Release
-```
-
-x86_64 buildhez:
-
-```bash
-./gradlew -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease
-```
-
-A teljes környezet és a további fordítási részletek: [docs/BUILD.md](docs/BUILD.md).
-
-## Android AAB build
-
-Az Android App Bundle build külön workflow-ban található:
-
-- [AAB build workflow](.github/workflows/aab.yml)
-- Kézi indítás a GitHub Actions felületéről.
-- ABI választás: `arm64-v8a` vagy `x86_64`.
-- Kimenetek: FOSS, Compatible és Compatible 32-bit AAB változatok.
-
-A release aláírásához a repository GitHub Secrets beállításaiban az alábbi értékeket kell megadni:
-
-- `RELEASE_KEYSTORE_BASE64`
-- `RELEASE_STORE_PASSWORD`
-- `RELEASE_KEY_ALIAS`
-- `RELEASE_KEY_PASSWORD`
-
-Ha bármelyik hiányzik, a workflow aláíratlan AAB fájlokat készít. A titkos kulcsot és jelszavakat ne commitold a repositoryba.
-
-## Fordítás Windowsra
-
-A Windows buildhez Windows x64 környezet és az alábbi eszközök szükségesek:
-
-- JDK 21 / JetBrains Runtime
-- Visual Studio C++ Build Tools, x64 C++ toolchain
-- CMake és Ninja
-- Git for Windows
-- Python 3
-
-A repository gyökérkönyvtárából PowerShellben:
-
-```powershell
-.\windows\ci_build.ps1 -Step all
-```
-
-A build külön lépésekben is futtatható:
-
-```powershell
-.\windows\ci_build.ps1 -Step skia
-.\windows\ci_build.ps1 -Step libraries
-.\windows\ci_build.ps1 -Step app
-.\windows\ci_build.ps1 -Step installers
-```
-
-A Windows GitHub Actions workflow automatikusan elindul a `main` branch releváns push eseményeinél, `desktop-v*` tageknél, és kézzel is indítható. A részletes buildleírás: [docs/PRO_MOTION_BUILD.md](docs/PRO_MOTION_BUILD.md).
-
-### Windows kódaláírás
-
-Az aláírás opcionális. A workflow az alábbi repository Secrets értékeket használja:
-
-- `WINDOWS_PFX_BASE64`
-- `WINDOWS_PFX_PASSWORD`
-
-Mindkettő beállítása esetén a Windows build aláírja a saját alkalmazásfájljait és a telepítőt. Beállításuk nélkül a build aláíratlanul készül. A tanúsítványt és a jelszót soha ne tárold a forráskódban.
-
-## Projektstruktúra
-
-| Könyvtár | Feladat |
-|---|---|
-| `android/` | Android alkalmazás és Gradle konfiguráció |
-| `pc/` | Compose Desktop alkalmazás |
-| `shared/` | Közös Kotlin/Compose források, natív C++ motor és erőforrások |
-| `windows/` | Windows build, natív launcher és telepítő |
-| `macos/` | macOS platformspecifikus fájlok |
-| `linux/` | Linux platformspecifikus fájlok |
-| `tools/` | Build- és fejlesztői segédeszközök |
-| `third_party/` | Külső függőségek és alprojektek |
-| `docs/` | Fejlesztői, build-, kompatibilitási és jogi dokumentáció |
-
-## Közreműködés, biztonság és adatvédelem
-
-- Közreműködés: [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)
-- Közösségi irányelvek: [docs/COMMUNITY_GUIDELINES.md](docs/COMMUNITY_GUIDELINES.md)
-- Biztonsági hibák jelentése: [docs/SECURITY.md](docs/SECURITY.md)
-- Adatvédelmi tájékoztató: [docs/PRIVACY.md](docs/PRIVACY.md)
-- Változások és kiadási előzmények: [docs/CHANGELOG.md](docs/CHANGELOG.md)
-- Külső komponensek és licencek: [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md)
-
-Biztonsági problémát ne nyilvános issue-ban tegyél közzé; kövesd a biztonsági dokumentumban leírt eljárást.
-
-## Licenc és eredet
-
-A projekt forráskódja az [Apache License 2.0](LICENSE) feltételei szerint érhető el. A Pro Motion az AbsentMotion kódbázisára épülő, attól függetlenül továbbfejlesztett projekt. Az eredeti szerzői és attribúciós megjegyzéseket a [NOTICE](NOTICE) fájl tartalmazza; a külső komponensek licencadatai a [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) dokumentumban találhatók.
-
-A licenc és a NOTICE fájl megtartása a továbbterjesztés során kötelező. A Pro Motion nem állítja, hogy kapcsolatban állna vagy hivatalosan képviselné az Adobe, Alight Motion vagy CapCut termékeket.
-
----
-
-# English
 
 ## About
 
