@@ -19,6 +19,7 @@
   <a href="https://github.com/AIDStudio/ProMotion/releases">Releases</a> ·
   <a href="https://github.com/AIDStudio/ProMotion/actions">Build workflows</a> ·
   <a href="docs/BUILD.md">Build guide</a> ·
+  <a href="docs/ANDROID_BUILDS.md">Android APK build guide</a> ·
   <a href="docs/PRO_MOTION_BUILD.md">Pro Motion build documentation</a>
 </p>
 
