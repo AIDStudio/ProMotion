@@ -1,0 +1,125 @@
+name: AAB release build
+
+on:
+  workflow_dispatch:
+    inputs:
+      abi:
+        description: Native ABI to package
+        type: choice
+        options:
+          - arm64-v8a
+          - x86_64
+        default: arm64-v8a
+        required: true
+  push:
+    tags:
+      - 'aab-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    name: Build Android App Bundles
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    container: debian:trixie
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+      APP_ABI: ${{ inputs.abi || 'arm64-v8a' }}
+
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: recursive
+
+      - name: Install Android SDK and NDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+
+      - name: Prepare source
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+
+      - name: Configure release signing
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > android/release-keystore.jks
+            cat > android/signing.properties <<EOF
+          storeFile=release-keystore.jks
+          storePassword=$RELEASE_STORE_PASSWORD
+          keyAlias=$RELEASE_KEY_ALIAS
+          keyPassword=$RELEASE_KEY_PASSWORD
+          EOF
+            echo "RELEASE_SIGNING=enabled" >> "$GITHUB_ENV"
+          else
+            echo "RELEASE_SIGNING=disabled" >> "$GITHUB_ENV"
+            echo "Release signing secrets are incomplete; bundles will be unsigned."
+          fi
+
+      - name: Build Skia
+        run: tools/build_skia.sh
+
+      - name: Build AAB variants
+        run: |
+          ./gradlew -PamAbi="$APP_ABI" :app:bundleFossRelease :app:bundleCompatRelease :app:bundleCompat32Release --no-daemon
+
+      - name: Verify generated bundles
+        run: |
+          set -eu
+          find android/build/outputs/bundle -type f -name '*.aab' -print
+          test -n "$(find android/build/outputs/bundle -type f -name '*.aab' -print -quit)"
+          python3 - <<'PY'
+          from pathlib import Path
+          bundles = sorted(Path("android/build/outputs/bundle").rglob("*.aab"))
+          expected = {"fossRelease", "compatRelease", "compat32Release"}
+          found = {p.parent.name for p in bundles}
+          missing = expected - found
+          if missing:
+              raise SystemExit(f"Missing AAB variants: {', '.join(sorted(missing))}")
+          for bundle in bundles:
+              if bundle.stat().st_size == 0:
+                  raise SystemExit(f"Empty AAB: {bundle}")
+          print(f"Verified {len(bundles)} AAB bundle(s).")
+          PY
+
+      - name: Upload AAB artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pro-motion-aab-${{ inputs.abi || 'arm64-v8a' }}
+          path: android/build/outputs/bundle/**/*.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove signing material
+        if: always()
+        run: |
+          rm -f android/signing.properties android/release-keystore.jks
+
+      - name: Build summary
+        if: always()
+        run: |
+          echo "### Pro Motion AAB build" >> "$GITHUB_STEP_SUMMARY"
+          echo "- ABI: $APP_ABI" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Release signing: $RELEASE_SIGNING" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Variants: fossRelease, compatRelease, compat32Release" >> "$GITHUB_STEP_SUMMARY"
