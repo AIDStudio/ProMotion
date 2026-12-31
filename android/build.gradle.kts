@@ -43,7 +43,7 @@ android {
     defaultConfig {
         applicationId = if (testCopy) "hu.aidstudio.promotion.test" else if (testerBuild) "hu.aidstudio.promotion.tester" else "hu.aidstudio.promotion"
         if (testCopy) versionNameSuffix = "-test"
-        manifestPlaceholders["appLabel"] = if (testCopy) "AbsentMotion Test" else if (testerBuild) "AbsentMotion Tester" else "AbsentMotion"
+        manifestPlaceholders["appLabel"] = if (testCopy) "Pro Motion Test" else if (testerBuild) "Pro Motion Tester" else "Pro Motion"
         minSdk = 33
         targetSdk = 37
         versionCode = appVersion.getProperty("versionCode").toInt()
