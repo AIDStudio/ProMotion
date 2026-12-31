@@ -99,7 +99,7 @@ jobs:
         run: ./windows/ci_build.ps1 -Step installers -Work "$env:RUNNER_TEMP\amw"
 
       - name: Optional installer signing
-        if: ${{ secrets.WINDOWS_PFX_BASE64 != '' && secrets.WINDOWS_PFX_PASSWORD != '' }}
+        if: ${{ env.HAS_SIGNING == 'true' }}
         run: |
           $pfx = Join-Path $env:RUNNER_TEMP 'pro-motion-signing.pfx'
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String('${{ secrets.WINDOWS_PFX_BASE64 }}'))
